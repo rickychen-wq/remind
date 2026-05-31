@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#03040a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="REMIND">
+<title>REMIND</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#03040a;--s1:#080912;--s2:#0d0f1e;--border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);--a:#0ff;--a2:#a259ff;--a3:#ff4d6d;--text:#f0f0ff;--sub:#6b6b8a;--glow-a:0 0 30px rgba(0,255,255,0.2);--r:16px;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100dvh;overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");background-size:200px;opacity:0.4;}
+.blob1,.blob2{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;}
+.blob1{width:400px;height:400px;top:-100px;right:-100px;background:radial-gradient(circle,rgba(162,89,255,0.12),transparent 70%);}
+.blob2{width:300px;height:300px;bottom:-50px;left:-80px;background:radial-gradient(circle,rgba(0,255,255,0.08),transparent 70%);}
+.wrap{max-width:480px;margin:0 auto;padding:env(safe-area-inset-top,20px) 20px 120px;padding-top:max(env(safe-area-inset-top,0px),24px);position:relative;z-index:1;}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;}
+.logo{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;letter-spacing:4px;background:linear-gradient(135deg,var(--a),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.header-right{display:flex;align-items:center;gap:10px;}
+.live-badge{display:flex;align-items:center;gap:5px;background:rgba(0,255,255,0.07);border:1px solid rgba(0,255,255,0.15);border-radius:20px;padding:4px 10px;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--a);box-shadow:0 0 8px var(--a);animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.live-time{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--a);letter-spacing:1px;}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px;}
+.stat{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:16px 12px;text-align:center;position:relative;overflow:hidden;transition:border-color 0.3s;}
+.stat::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.03) 0%,transparent 100%);}
+.stat:first-child{border-top:2px solid rgba(0,255,255,0.3);}
+.stat:nth-child(2){border-top:2px solid rgba(162,89,255,0.3);}
+.stat:last-child{border-top:2px solid rgba(255,77,109,0.3);}
+.snum{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;display:block;margin-bottom:2px;}
+.stat:first-child .snum{color:var(--a);}
+.stat:nth-child(2) .snum{color:var(--a2);}
+.stat:last-child .snum{color:var(--a3);}
+.slabel{font-size:11px;color:var(--sub);letter-spacing:1.5px;text-transform:uppercase;}
+.perm{background:linear-gradient(135deg,rgba(162,89,255,0.1),rgba(0,255,255,0.05));border:1px solid rgba(162,89,255,0.25);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.perm-msg{font-size:13px;color:rgba(240,240,255,0.7);line-height:1.4;}
+.perm-btn{flex-shrink:0;background:linear-gradient(135deg,var(--a2),#7c3aed);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:opacity 0.2s;}
+.perm-btn:hover{opacity:0.85;}
+.input-card{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:20px;margin-bottom:28px;transition:border-color 0.3s,box-shadow 0.3s;position:relative;overflow:hidden;}
+.input-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,255,255,0.02) 0%,transparent 60%);pointer-events:none;}
+.input-card:focus-within{border-color:rgba(0,255,255,0.3);box-shadow:var(--glow-a);}
+.input-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(0,255,255,0.08);border:1px solid rgba(0,255,255,0.15);border-radius:8px;padding:4px 10px;font-size:11px;letter-spacing:2px;color:var(--a);text-transform:uppercase;margin-bottom:14px;}
+.input-chip::before{content:'◆';font-size:7px;}
+textarea{width:100%;background:transparent;border:none;outline:none;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:400;resize:none;line-height:1.6;caret-color:var(--a);}
+textarea::placeholder{color:var(--sub);font-style:italic;opacity:0.7;}
+.input-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);}
+.input-hint{font-size:12px;color:var(--sub);font-family:'JetBrains Mono',monospace;}
+.add-btn{background:linear-gradient(135deg,#00e5e5,#0099ff);color:#000;border:none;border-radius:12px;padding:10px 22px;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all 0.2s;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+.add-btn:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:var(--glow-a);}
+.add-btn:active{transform:translateY(0);}
+.err-msg{font-size:12px;color:var(--a3);margin-top:10px;font-family:'JetBrains Mono',monospace;line-height:1.6;display:none;}
+.sec-title{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.sec-label{font-size:11px;letter-spacing:3px;color:var(--sub);text-transform:uppercase;white-space:nowrap;}
+.sec-line{flex:1;height:1px;background:var(--border);}
+.list{display:flex;flex-direction:column;gap:10px;}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:18px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start;animation:cardIn 0.35s cubic-bezier(0.34,1.56,0.64,1);position:relative;overflow:hidden;transition:opacity 0.3s,border-color 0.3s;}
+@keyframes cardIn{from{opacity:0;transform:translateY(-12px) scale(0.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+.card-glow{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--a),var(--a2));opacity:0.6;}
+.card.urgent .card-glow{background:linear-gradient(90deg,var(--a3),#ff8c42);}
+.card.done .card-glow,.card.expired .card-glow{opacity:0;}
+.card.done{opacity:0.35;}
+.card.expired{opacity:0.45;}
+.card-emoji{font-size:26px;flex-shrink:0;margin-top:2px;line-height:1;}
+.card-body{flex:1;min-width:0;}
+.card-task{font-size:16px;font-weight:600;line-height:1.35;margin-bottom:6px;color:var(--text);}
+.card.done .card-task{text-decoration:line-through;color:var(--sub);}
+.card-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.card-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--sub);}
+.card.urgent .card-time{color:var(--a3);}
+.cd-pill{font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(0,255,255,0.08);border:1px solid rgba(0,255,255,0.15);color:var(--a);}
+.cd-pill.urgent{background:rgba(255,77,109,0.1);border-color:rgba(255,77,109,0.25);color:var(--a3);}
+.card-btns{display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
+.cbtn{background:var(--s2);border:1px solid var(--border2);border-radius:8px;color:var(--sub);cursor:pointer;width:32px;height:32px;font-size:13px;transition:all 0.2s;display:flex;align-items:center;justify-content:center;}
+.cbtn:hover.ok{border-color:var(--a);color:var(--a);background:rgba(0,255,255,0.08);}
+.cbtn:hover.del{border-color:var(--a3);color:var(--a3);background:rgba(255,77,109,0.08);}
+.empty{text-align:center;padding:60px 0;color:var(--sub);}
+.empty-ring{width:64px;height:64px;border-radius:50%;border:2px solid var(--border2);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:26px;}
+.empty-label{font-size:13px;letter-spacing:2px;text-transform:uppercase;}
+.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(100px);background:rgba(8,9,18,0.95);backdrop-filter:blur(20px);border:1px solid rgba(0,255,255,0.25);border-radius:16px;padding:14px 22px;font-size:14px;font-weight:500;color:var(--text);box-shadow:var(--glow-a),0 20px 60px rgba(0,0,0,0.5);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);z-index:1000;max-width:320px;text-align:center;white-space:pre-line;line-height:1.5;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.err{border-color:rgba(255,77,109,0.4);box-shadow:0 0 30px rgba(255,77,109,0.2),0 20px 60px rgba(0,0,0,0.5);}
+</style>
+</head>
+<body>
+<div class="blob1"></div><div class="blob2"></div>
+<div class="wrap">
+<div class="header"><div class="logo">REMIND</div><div class="header-right"><div class="live-badge"><div class="live-dot"></div><div class="live-time" id="clock">00:00:00</div></div></div></div>
+<div class="perm" id="permBanner" style="display:none"><div class="perm-msg">🔔 開啟通知<br>時間到才能提醒你</div><button class="perm-btn" onclick="reqNotif()">開啟</button></div>
+<div class="stats"><div class="stat"><span class="snum" id="sTotal">0</span><span class="slabel">總計</span></div><div class="stat"><span class="snum" id="sPending">0</span><span class="slabel">待辦</span></div><div class="stat"><span class="snum" id="sDone">0</span><span class="slabel">完成</span></div></div>
+<div class="input-card"><div class="input-chip">新增提醒</div><textarea id="inp" rows="2" placeholder="明天下午兩點考英文、今晚十點洗衣服..."></textarea><div class="err-msg" id="errMsg">⚠ 看不懂時間，試試看：<br>今天 / 明天 / 後天 + 早上 / 下午 / 晚上 + 幾點</div><div class="input-bottom"><span class="input-hint">Enter 送出</span><button class="add-btn" onclick="submit()"><span>新增</span><span>→</span></button></div></div>
+<div class="sec-title"><span class="sec-label">提醒清單</span><div class="sec-line"></div></div>
+<div class="list" id="list"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let data=JSON.parse(localStorage.getItem('remind_v4')||'[]');
+let notifOK=typeof Notification!=='undefined'&&Notification.permission==='granted';
+(function tick(){const n=new Date(),p=v=>String(v).padStart(2,'0');document.getElementById('clock').textContent=p(n.getHours())+':'+p(n.getMinutes())+':'+p(n.getSeconds());setTimeout(tick,1000);})();
+async function reqNotif(){const r=await Notification.requestPermission();notifOK=r==='granted';document.getElementById('permBanner').style.display=notifOK?'none':'flex';toast(notifOK?'✅ 通知已開啟':'❌ 請在設定中允許通知');}
+if(typeof Notification!=='undefined'&&Notification.permission==='default')document.getElementById('permBanner').style.display='flex';
+function cnToNum(s){const map={'零':0,'一':1,'二':2,'兩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10};if(/[零一二兩三四五六七八九十]/.test(s)){let str=s.trim();const tens=str.match(/^([一二兩三四五六七八九])?十([一二兩三四五六七八九零])?$/);if(tens){const t=tens[1]?(map[tens[1]]||1):1;const u=tens[2]?map[tens[2]]:0;return t*10+u;}if(map[str]!==undefined)return map[str];}const n=parseInt(s);return isNaN(n)?null:n;}
+function parse(raw){const text=raw.trim();const now=new Date();let dayOff=null,hour=null,min=0;if(/大後天/.test(text))dayOff=3;else if(/後天/.test(text))dayOff=2;else if(/明天|明日|明早|明晚/.test(text))dayOff=1;else if(/今天|今日|今晚|今早/.test(text))dayOff=0;if(dayOff===null){const m=text.match(/([零一二兩三四五六七八九十d]+)s*天後/);if(m)dayOff=cnToNum(m[1]);}if(dayOff===null){const wd={'日':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6};const m=text.match(/(下週?|下周)?(?:星期|週|周)([一二三四五六日])/);if(m&&wd[m[2]]!==undefined){const diff=((wd[m[2]]-now.getDay())+7)%7||7;dayOff=m[1]?diff+7:diff;}}if(dayOff===null)dayOff=0;const numPat='([零一二兩三四五六七八九十\d]+)';const timeRe=new RegExp('(上午|早上|早晨|凌晨|中午|下午|傍晚|晚上|夜晚|夜間)?\s*'+numPat+'\s*[點点:：時时]\s*'+numPat+'?');const tm=text.match(timeRe);if(tm){const period=tm[1]||'';hour=cnToNum(tm[2]);min=tm[3]?(cnToNum(tm[3])??0):0;if(hour!==null){if(/下午|傍晚|晚上|夜晚|夜間/.test(period)){if(hour!==12)hour+=12;}else if(/上午|早上|早晨/.test(period)){if(hour===12)hour=0;}else if(/凌晨/.test(period)){if(hour===12)hour=0;}else if(/中午/.test(period)){hour=12;}else{if(hour>=1&&hour<=6)hour+=12;}}}if(hour===null&&/中午/.test(text)){hour=12;min=0;}if(hour===null&&/午夜|半夜|凌晨零點/.test(text)){hour=0;min=0;}if(/半/.test(text)&&hour!==null)min=30;const minMatch=text.match(/([零一二兩三四五六七八九十d]+)s*分/);if(minMatch&&hour!==null)min=cnToNum(minMatch[1])??min;let ts=null;if(hour!==null&&hour>=0&&hour<=23){const d=new Date(now);d.setDate(d.getDate()+dayOff);d.setHours(hour,min,0,0);ts=d.getTime();}let task=text.replace(/大後天|後天|明天|明日|明早|明晚|今天|今日|今晚|今早/g,'').replace(/(下週?|下周)?(?:星期|週|周)[一二三四五六日]/g,'').replace(/[零一二兩三四五六七八九十d]+s*天後/g,'').replace(/(上午|早上|早晨|凌晨|中午|下午|傍晚|晚上|夜晚|夜間)?s*[零一二兩三四五六七八九十d]+s*[點点:：時时]s*[零一二兩三四五六七八九十d]*/g,'').replace(/上午|早上|早晨|凌晨|中午|下午|傍晚|晚上|夜晚|夜間|午夜|半夜/g,'').replace(/[零一二兩三四五六七八九十d]+s*分/g,'').replace(/半/g,'').replace(/^[s，,、。要記得提醒]+|[s，,、。]+$/g,'').trim();if(!task)task=text;let emoji='📌';if(/考試|考英文|考數學|大考|月考|期中|期末|小考/.test(text))emoji='📝';else if(/英文|數學|國文|物理|化學|歷史|地理|生物|讀書|作業|功課|複習|念書/.test(text))emoji='📚';else if(/打球|籃球|排球|足球|羽球|網球|乒乓|運動|跑步|健身/.test(text))emoji='🏀';else if(/洗澡|洗頭|洗衣|洗碗|打掃|整理/.test(text))emoji='🧹';else if(/吃飯|早餐|午餐|晚餐|宵夜/.test(text))emoji='🍽';else if(/睡覺|睡/.test(text))emoji='😴';else if(/藥|吃藥|打針/.test(text))emoji='💊';else if(/遊戲|CS2|特戰|Roblox|打遊戲/.test(text))emoji='🎮';else if(/看劇|追劇|電影/.test(text))emoji='🎬';else if(/買|訂|充電/.test(text))emoji='🛒';else if(/電話|打電話|聯絡/.test(text))emoji='📞';return{task,ts,emoji};}
+function submit(){const el=document.getElementById('inp');const err=document.getElementById('errMsg');const txt=el.value.trim();if(!txt)return;const{task,ts,emoji}=parse(txt);err.style.display=ts?'none':'block';if(!ts)return;const item={id:Date.now(),task,ts,emoji,done:false};data.unshift(item);save();render();schedule(item);el.value='';const ds=new Date(ts).toLocaleString('zh-TW',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});toast(emoji+' '+task+'
+'+ds);}
+document.getElementById('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit();}});
+function schedule(item){const delay=item.ts-Date.now();if(delay<=0)return;setTimeout(()=>{if(notifOK)new Notification(item.emoji+' '+item.task,{body:'時間到了！'});toast('⏰ '+item.emoji+' '+item.task);const r=data.find(x=>x.id===item.id);if(r&&!r.done){r.done=true;save();render();}},delay);}
+function restore(){data.forEach(r=>{if(!r.done&&r.ts>Date.now())schedule(r);});}
+function cd(ts){const d=ts-Date.now();if(d<=0)return'已過期';const m=Math.floor(d/60000),h=Math.floor(m/60),dy=Math.floor(h/24);if(dy>0)return dy+'天後';if(h>0)return h+'小時後';if(m>0)return m+'分後';return'快到了！';}
+function render(){const list=document.getElementById('list');const total=data.length;const done=data.filter(r=>r.done).length;document.getElementById('sTotal').textContent=total;document.getElementById('sPending').textContent=total-done;document.getElementById('sDone').textContent=done;if(!total){list.innerHTML='<div class="empty"><div class="empty-ring">○</div><div class="empty-label">沒有提醒</div></div>';return;}const sorted=[...data].sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;return a.ts-b.ts;});list.innerHTML=sorted.map(r=>{const now=Date.now();const expired=r.ts<now;const urgent=!expired&&(r.ts-now)<3600000;const cClass=r.done?'done':expired?'expired':urgent?'urgent':'';const tStr=new Date(r.ts).toLocaleString('zh-TW',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});const cdStr=!r.done?cd(r.ts):'';return'<div class="card '+cClass+'"><div class="card-glow"></div><div class="card-emoji">'+r.emoji+'</div><div class="card-body"><div class="card-task">'+esc(r.task)+'</div><div class="card-meta"><span class="card-time">◷ '+tStr+'</span>'+(cdStr?'<span class="cd-pill '+(urgent?'urgent':'')+'">'+cdStr+'</span>':'')+'</div></div><div class="card-btns"><button class="cbtn ok" onclick="toggle('+r.id+')" title="完成">'+(r.done?'↩':'✓')+'</button><button class="cbtn del" onclick="remove('+r.id+')" title="刪除">✕</button></div></div>';}).join('');}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function toggle(id){const r=data.find(x=>x.id===id);if(r){r.done=!r.done;save();render();}}
+function remove(id){data=data.filter(x=>x.id!==id);save();render();}
+function save(){localStorage.setItem('remind_v4',JSON.stringify(data));}
+function toast(msg,err=false){const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(err?' err':'');void t.offsetWidth;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
+setInterval(render,30000);restore();render();
+</script>
+</body>
+</html>
